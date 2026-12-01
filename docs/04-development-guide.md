@@ -3,7 +3,7 @@
 ## 1. 环境准备
 
 - Windows 10/11 或 Linux
-- Python 3.11（建议用 `uv` 管理）
+- Python 3.11–3.13（推荐 3.11；本机 3.13 已验证可安装核心依赖）
 - Git + Git LFS（克隆 KittenTTS Mini 仓库时需要）
 - 可选：CUDA 12.x + PyTorch（GPU backend）
 
@@ -131,7 +131,7 @@ docker run --rm -p 8787:8787 \
 | 阶段 | 目标 | 状态 |
 |---|---|---|
 | Phase 0 | 技术栈、需求、架构、详细设计、脚手架 | 已完成 |
-| Phase 1 | KittenTTS Mini 旁白 + 音色库 + 手动角色绑定锁定 | 待开始 |
+| Phase 1 | KittenTTS Mini 旁白 + 音色库 + 手动角色绑定锁定 | 已完成（核心） |
 | Phase 2 | 中文克隆 backend + 自动分段/角色识别 + 预合成 | 待开始 |
 | Phase 3 | 云端路由 + Android TTS 引擎 + 管理界面 | 待开始 |
 | Phase 4 | 质量评测、授权审计、性能优化 | 待开始 |

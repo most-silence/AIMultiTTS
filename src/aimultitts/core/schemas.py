@@ -27,3 +27,21 @@ class CharacterInfo(BaseModel):
     voice_id: str | None
     locked: bool
     version: int
+
+
+class CharacterCreate(BaseModel):
+    project_id: str
+    canonical_name: str
+    profile: dict = Field(default_factory=dict)
+    alias: str | None = None
+    evidence: int = Field(default=1, ge=1)
+
+
+class VoiceAssignRequest(BaseModel):
+    voice_id: str = Field(min_length=1)
+    reason: str | None = None
+
+
+class SegmentRequest(BaseModel):
+    text: str = Field(min_length=1)
+    max_chars: int = Field(default=160, ge=40)

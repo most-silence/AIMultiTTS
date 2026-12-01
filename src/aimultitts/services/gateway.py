@@ -2,24 +2,29 @@ from __future__ import annotations
 
 import hashlib
 
+from sqlalchemy.orm import sessionmaker
+
 from ..backends.base import TTSBackend
 from ..core.config import Settings
 from ..core.schemas import VoiceInfo
 from .cache import AudioCache
+from .registry import CharacterRegistry
 
 
 class GatewayService:
-    """统一合成入口：解析 voice_id、查缓存、调用 backend。"""
+    """统一合成入口：解析 voice_id（含 character:<id>）、查缓存、调用 backend。"""
 
     def __init__(
         self,
         settings: Settings,
         backends: dict[str, TTSBackend],
         cache: AudioCache,
+        session_factory: sessionmaker | None = None,
     ):
         self.settings = settings
         self.backends = backends
         self.cache = cache
+        self.session_factory = session_factory
 
     def list_voices(self) -> list[VoiceInfo]:
         voices: list[VoiceInfo] = []
@@ -27,9 +32,18 @@ class GatewayService:
             voices.extend(backend.voices())
         return voices
 
+    def _resolve_character(self, character_id: str) -> str:
+        if self.session_factory is None:
+            raise RuntimeError("未配置数据库，无法解析角色音色")
+        with self.session_factory() as session:
+            return CharacterRegistry(session).resolve_voice(character_id)
+
     def _resolve(self, voice_id: str | None) -> tuple[TTSBackend, str, str]:
         resolved = voice_id or self.settings.narrator_voice_id
-        if resolved == self.settings.narrator_voice_id:
+
+        if resolved.startswith("character:"):
+            resolved = self._resolve_character(resolved.split(":", 1)[1])
+        elif resolved == self.settings.narrator_voice_id:
             backend = self.backends.get("kitten-mini")
             if backend is None:
                 raise RuntimeError("旁白 backend 未启用")

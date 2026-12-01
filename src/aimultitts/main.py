@@ -13,6 +13,7 @@ from .core.db import make_engine
 from .core.models import Base
 from .services.cache import AudioCache
 from .services.gateway import GatewayService
+from .services.voicebank import VoiceBank
 
 
 def build_backends(settings) -> dict[str, TTSBackend]:
@@ -30,11 +31,22 @@ async def lifespan(app: FastAPI):
     engine = make_engine(settings)
     Base.metadata.create_all(engine)
 
+    session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+    voicebank = VoiceBank(
+        settings.narrator_voice_id,
+        settings.narrator_backend_voice,
+    )
+    with session_factory() as session:
+        voicebank.ensure_narrator(session)
+
     app.state.settings = settings
-    app.state.session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+    app.state.session_factory = session_factory
     app.state.backends = build_backends(settings)
     app.state.cache = AudioCache(settings.cache_dir, settings.cache_max_size_mb)
-    app.state.service = GatewayService(settings, app.state.backends, app.state.cache)
+    app.state.voicebank = voicebank
+    app.state.service = GatewayService(
+        settings, app.state.backends, app.state.cache, session_factory
+    )
     yield
 
 

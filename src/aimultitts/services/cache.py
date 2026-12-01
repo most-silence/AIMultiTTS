@@ -26,10 +26,10 @@ class AudioCache:
         return data
 
     def stats(self) -> dict:
-        stats = self._cache.stats()
+        hits, misses = self._cache.stats()
         return {
             "count": len(self._cache),
-            "hits": stats.hits,
-            "misses": stats.misses,
+            "hits": hits,
+            "misses": misses,
             "size_limit_bytes": self._cache.size_limit,
         }
