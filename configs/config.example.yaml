@@ -1,0 +1,31 @@
+server:
+  host: 127.0.0.1
+  port: 8787
+
+database:
+  url: sqlite:///data/aimultitts.db
+
+cache:
+  dir: data/cache
+  max_size_mb: 2048
+
+narrator:
+  voice_id: narrator_default
+  backend_voice: Eleanor
+
+prefetch:
+  chunk_chars: 160
+  ahead_count: 3
+
+backends:
+  kitten_mini:
+    enabled: true
+    model_path: ./kitten-tts-2-mini
+    weights: int8
+  ming:
+    enabled: false
+    model_path: ./models/Ming-3.0-tts-0.5b
+
+cloud:
+  allow_cloud: false
+  backend: zonos3

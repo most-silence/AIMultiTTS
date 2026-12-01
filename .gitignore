@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+data/
+kitten-tts-2-mini/
+*.db
+*.db-wal
+*.db-shm
+configs/config.yaml
+.DS_Store
+.idea/
+.vscode/
