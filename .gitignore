@@ -6,6 +6,8 @@ __pycache__/
 .ruff_cache/
 data/
 kitten-tts-2-mini/
+web/node_modules/
+web/dist/
 *.db
 *.db-wal
 *.db-shm

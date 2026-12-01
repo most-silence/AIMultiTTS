@@ -116,7 +116,21 @@ docker run --rm -p 8787:8787 \
 
 云端：镜像 + 模型权重卷 + PostgreSQL；`cloud.allow_cloud=true` 时才允许云端路由。Fish Drama 3 / S2 Pro 不进入默认云端 backend。
 
-## 10. 常见问题
+## 10. 前端管理台开发
+
+前端位于 `web/`，技术栈 Vue 3 + Vite + TypeScript，风格为音频工作台。
+
+```bash
+cd web
+npm install
+npm run dev          # http://127.0.0.1:5173
+npm run typecheck
+npm run build
+```
+
+Vite 开发服务器把 `/api` 与 `/v1` 代理到 `http://127.0.0.1:8787`，所以先启动后端网关再开前端。页面包括角色音色绑定、音色库同步与试听、预读分段分析、服务状态。
+
+## 11. 常见问题
 
 | 问题 | 原因 | 处理 |
 |---|---|---|
@@ -132,6 +146,7 @@ docker run --rm -p 8787:8787 \
 |---|---|---|
 | Phase 0 | 技术栈、需求、架构、详细设计、脚手架 | 已完成 |
 | Phase 1 | KittenTTS Mini 旁白 + 音色库 + 手动角色绑定锁定 | 已完成（核心） |
+| Phase 1 | 前端管理台骨架（Vue 3 + Vite + TS，音频工作台） | 已完成 |
 | Phase 2 | 中文克隆 backend + 自动分段/角色识别 + 预合成 | 待开始 |
 | Phase 3 | 云端路由 + Android TTS 引擎 + 管理界面 | 待开始 |
 | Phase 4 | 质量评测、授权审计、性能优化 | 待开始 |
