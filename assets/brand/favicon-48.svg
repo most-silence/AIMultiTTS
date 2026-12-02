@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img"><title>AIMultiTTS</title>
+<defs>
+<mask id="slot" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#ffffff"/><rect x="12.0" y="21.75" width="24.0" height="4.5" rx="2.25" fill="#000000"/></mask>
+</defs>
+<rect width="48" height="48" fill="#0E5C55" mask="url(#slot)"/>
+</svg>

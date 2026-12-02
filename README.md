@@ -1,6 +1,17 @@
 # AIMultiTTS
 
-面向小说/故事朗读的端云混合 TTS 服务。默认用讲解画外音（旁白）朗读；随着预读文本积累，逐步识别角色并按性格、年龄、身份分配音色。**角色音色一经确认即永久锁定**，成为该角色的唯一声音标识。
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="./assets/brand/banner-narrow-dark.svg">
+  <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="./assets/brand/banner-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/brand/banner-wide-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/brand/banner-wide-light.svg">
+  <img
+    alt="AIMultiTTS：让每个角色，只有一个声音。为 Legado / 阅读 3.0 准备的中文小说 TTS，角色音色一经确认即永久锁定。"
+    src="./assets/brand/banner-wide-light.svg"
+    width="840">
+</picture>
+
+<strong>让每个角色，只有一个声音</strong> —— 中文小说 TTS：角色音色一经确认即永久锁定，跨章节不变声。
 
 CI：GitHub Actions 在 PR 与 `main` push 上实测全绿（后端 Python 3.11/3.13、前端构建、PR 治理、Docker 构建）。
 
@@ -220,6 +231,51 @@ bash scripts/local-platforms.sh    # 本地平台控制：start|stop|status|heal
 7. `GET /api/health` 返回 backend 加载状态与缓存统计。
 
 范围外：ASR、说话人分离、音乐生成、实时双向语音对话、模型训练/微调（Phase 4 再评估）、多租户计费。
+
+## 品牌与素材
+
+标识采用「**印·声**」概念：方形印面（闭合＝永久锁定）内一条起伏声线，声线末端落在一枚朱砂印点上——印章在中文语境里是落定、不可更改、世代沿用，与「音色一经确认即永久锁定」的内核同构。
+
+| 用途 | 文件 |
+|---|---|
+| 图形标（主标 / 实心剪影 / 单色 alpha / 16px 专用形态） | `assets/brand/symbol.svg`、`symbol-solid.svg`、`symbol-mono.svg`、`symbol-16.svg` |
+| 字标与组合 | `assets/brand/wordmark-latin.svg`、`wordmark-cn.svg`、`lockup-horizontal.svg`、`lockup-vertical.svg` |
+| README 横幅（宽版 / 窄版 × 浅色 / 深色） | `assets/brand/banner-wide-{light,dark}.svg`、`banner-narrow-{light,dark}.svg` |
+| 海报与 OG 图 | `assets/brand/poster-{landscape,portrait,square}.svg`、`og-image.svg` |
+| 位图产物（PNG @1x/@2x、favicon、商店图） | `assets/brand/png/` |
+| 安卓自适应图标（前景 / 背景 / 主题图标） | `assets/brand/android/{fg,bg,mono}.svg` |
+| 设计令牌 / 规范 | `assets/brand/brand-tokens.css`、`brand-spec.md`（视觉）、`visual-spec.md`（视觉细则）、`experience-spec.md`（体验与版式） |
+
+**色彩系统**（取文房矿物色域；冷色为工具层，暖色为内容层）。朱砂只承载「已锁定音色」语义，不进入 favicon、应用商店图标等基础设施资产。
+
+| 角色 | 浅色 | 深色 | 用途 |
+|---|---|---|---|
+| 主色·松绿 | `#0E5C55` | `#17796E` / 文字 `#5FB3A6` | 主按钮、链接、选中态、焦点环 |
+| 辅色·石青 | `#3C6E91` | `#6E9FC2` | 旁白/离线通道、次级数据可视化 |
+| 强调·朱砂 | `#C2412A` | `#B0391F` / 文字 `#F0826E` | 已锁定音色徽标、品牌印点 |
+| 宣纸阶 | `#FBF8F3` → `#D3C7B6` | `#131110` → `#39332E` | 界面底色与层次面 |
+| 墨阶 | `#241F1B` → `#A79A8C` | `#F3EEE6` → `#6B6357` | 文字（正文对底色 ≥4.5:1） |
+
+**字体**：品牌中文与标题用思源宋体 SC（仅 ≥32px），界面中文用思源黑体 SC，拉丁与数字用 IBM Plex Sans，等宽用 IBM Plex Mono——均为 SIL OFL 1.1，商用免费。
+
+**安卓 App 图标复用**：后续安卓端替代系统 TTS 引擎时，直接复用这套资产，无需另做设计。
+
+- 前景层 `android/fg.svg`：432×432 透明底，宣纸色单色剪影（实心圆角方 + 透明胶囊槽），印面 180×180px、r=36px，最远视觉半径 28.09dp（安全圆 33dp，余量充足），对背景对比 7.39:1。
+- 背景层 `android/bg.svg`：432×432 墨绿 `#0E5C55` 纯色平铺，无渐变无细节，保证任意遮罩形状下都完整。
+- 主题图标层 `android/mono.svg`：432×432 纯 alpha（RGB 恒为 0），供 Android 13+ 主题图标着色。
+- 降级：桌面图标 ≥48px 用完整剪影；favicon 用满幅墨绿方 + 宣纸横槽的 16px 专用形态。
+
+**素材生成与校验**（可复现）：
+
+```bash
+python scripts/brand-build.py        # 从参数重新生成全部 SVG
+python scripts/brand-export.py       # 用系统浏览器栅格化为 PNG / ICO（含 sRGB 归一化与压缩）
+python scripts/brand-render.py       # 用 Playwright 精确栅格化 PNG
+python scripts/brand-bounds.py       # 校验所有 SVG 几何未越出 viewBox
+python scripts/brand-check.py        # 结构、对比度、禁用元素等断言
+```
+
+改文案或配色只需改 `scripts/brandkit/params.py` 后重新生成；SVG 是唯一源文件，PNG 为导出产物（`brand-export.py` 依赖本机 Chrome/Edge，`brand-render.py` 依赖 Playwright）。
 
 ## Git
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 534.54 260">
+<rect x="48.75" y="48.75" width="162.5" height="162.5" rx="32.5" fill="none" stroke="#0E5C55" stroke-width="16.25"/>
+<polyline points="75.16,130 97.5,104.61 119.84,155.39 142.19,104.61 164.53,130" fill="none" stroke="#0E5C55" stroke-width="16.25" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="178.75" y="121.88" width="16.25" height="16.25" rx="3.05" fill="#C2412A"/>
+<text x="320" y="144.8" font-family="Source Han Serif SC, Noto Serif CJK SC, Songti SC, SimSun, serif" font-size="92" font-weight="600" text-anchor="start" fill="#241F1B">印·声</text>
+<text x="320" y="189.01" font-family="IBM Plex Sans, Inter, Segoe UI, Roboto, system-ui, sans-serif" font-size="30" font-weight="600" letter-spacing="0.6" text-anchor="start" fill="#7A6F64">AIMultiTTS</text>
+</svg>

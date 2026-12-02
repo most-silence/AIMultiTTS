@@ -1,0 +1,75 @@
+/* AIMultiTTS 设计令牌
+ *
+ * 由 scripts/brand-build.py 自动生成，请勿手改。
+ * 修改 scripts/brandkit/params.py 后重新生成。
+ *
+ * 用法：<link rel="stylesheet" href="assets/brand/brand-tokens.css">
+ * 或作为设计系统源文件导入（Tailwind / CSS 变量主题）。
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- 浅色版色板 ---- */
+  --brand-ink: #0E5C55;
+  --brand-stone: #3C6E91;
+  --brand-cinnabar: #C2412A;
+  --paper-0: #FBF8F3;
+  --paper-1: #F4EFE6;
+  --paper-2: #E7DFD2;
+  --paper-3: #D3C7B6;
+  --ink-1: #241F1B;
+  --ink-2: #4A423A;
+  --ink-3: #7A6F64;
+  --ink-4: #A79A8C;
+  --chip-stroke: #948879;
+
+  /* ---- GitHub README 画布（横幅最外层必须与之一致）---- */
+  --github-canvas-light: #FFFFFF;
+  --github-canvas-dark: #0D1117;
+
+  /* ---- 字体 ---- */
+  --font-serif-cjk: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --font-sans-cjk: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-latin: "IBM Plex Sans", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+
+  /* ---- 字重（仅 400 / 500 / 600）---- */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* ---- 字距（汉字一律 0，禁负字距）---- */
+  --tracking-han: 0;
+  --tracking-title: 0;
+  --tracking-latin: 0.02em;
+  --tracking-label: 0.10em;
+
+  /* ---- 几何 ---- */
+  --seal-grid: 128px;
+  --seal-outer: 640px;
+  --seal-stroke: 64px;
+  --seal-radius: 128px;
+  --mark-safe-area: 192px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* ---- 深色版色板（独立选值，非反色）---- */
+    --paper-0: #131110;
+    --paper-1: #1B1917;
+    --paper-2: #242120;
+    --paper-3: #39332E;
+    --ink-1: #F3EEE6;
+    --ink-2: #C0B7AA;
+    --ink-3: #8E8578;
+    --ink-4: #6B6357;
+    --brand-ink: #17796E;
+    --brand-ink-text: #5FB3A6;
+    --brand-cinnabar: #B0391F;
+    --brand-cinnabar-text: #F0826E;
+    --brand-stone: #6E9FC2;
+    --warn-text: #D9A441;
+    --error-text: #E07A93;
+    --chip-stroke: #6B6357;
+  }
+}
