@@ -114,6 +114,12 @@ WITH_KITTEN=1 docker compose up -d --build
 
 仓库根目录的 `scripts/local-platforms.sh` 提供 `start|stop|status|health` 四个动作，路径可用 `LOOPFORGE_DIR` / `GRAPE_DEPLOY_DIR` 覆盖。
 
+**CLI 目录必须为可执行文件系统的挂载点。** `AGENTFLOW_RUNTIME_CLI_DIR` 默认跟随 `LOOPFORGE_DATA_DIR`；本机 `LOOPFORGE_DATA_DIR=/tmp/loopforge` 会被 Docker Desktop 挂成 `tmpfs,noexec`，按需安装的 CLI（如 Pi）能装但无法执行（`.bin/pi` 报 `Permission denied`）。已把 `compose.yaml` 的该变量改为独立的命名卷 `/data/cli`（`platform-data` 卷，ext4 可执行的 ext4 挂载），原文件备份为 `compose.yaml.bak-pi-cli`。改完需 `docker compose --profile platform up -d --force-recreate platform` 重建容器并重新触发 CLI 安装。
+
+**LoopForge 没有内置大模型，靠外部 Agent CLI 执行。** 平台内置 10 个引擎：`codebuddy`、`codex`、`claude-code`、`opencode`、`cursor`、`agy`、`kimi`、`pi`、`dsh`（DeepSeek Harness）、`zcode`。镜像预装 `codex/codebuddy/dsh`，其余可从失败对话的「安装 CLI」按钮或 `POST /api/assistant/cli-install {engine}` 按需安装。真正开源、可自托管的是 **Pi（MIT，`@earendil-works/pi-coding-agent`，GitHub `earendil-works/pi`）** 与 **OpenCode（MIT，`opencode-ai`）**；Codex/Claude Code/CodeBuddy/Kimi/Cursor/Agy 是厂商 CLI，需对应账号或 API Key。本机现在已装好 Pi `1.7.0`，`GET /api/assistant/cli-install?engine=pi` 返回 `installed`。
+
+**CLI_EXIT_NONZERO 诊断读法（2026-12-02 实例）。** 一次失败报告的关键字段：`engine=dsh`、`model=deepseek-v4.1-flash-1017`、`cliVersion=0.2.2-rc.1`、`endpoint=https://api.a6api.vip`、`instanceId=api-afdna8r1vk9gc6`、`platformVersion=(devel)`、`goVersion=go1.26.11`。根因在 `firstStderr`：`No usable native binding found for node-addon-require-builtin-linux-x64-gnu`，即 dsh 的原生插件 `require_builtin.node` 在该环境缺失，`MODULE_NOT_FOUND` 发生在进程启动前（`process.state=not_started`、`stdoutLines=0`）。第一次 attempt 的 `CodeBuddy session transcript is missing` 只是续接原生会话失败的回退步骤，`timeline` 里明确 `cli.resume_fallback` 后改用完整上下文新建会话，不是根因。该 `instanceId` 与 `api.a6api.vip` 中转表明失败发生在另一套（devel）平台，不是本机 0.4.3：本地 dsh `0.2.2-rc.1` 能正常 `dsh --profile headless --help`，原生插件走的是 `node-addon-require-builtin-linux-x64-gnu/prebuilt/linux-x64-gnu-napi-v9.node`。处理方式是换引擎（如 Pi/OpenCode）或修复那套环境的 dsh 原生模块，与本地代码和 AIMultiTTS 无关。
+
 ### 6.2 接入步骤
 
 1. 浏览器打开 `http://127.0.0.1:8090`，用 `aimtts-admin` 登录。
