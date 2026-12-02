@@ -15,11 +15,12 @@ loopforge() {
 }
 
 usage() {
-  echo "用法: $0 {start|stop|status|health}"
+  echo "用法: $0 {start|stop|status|health|cli}"
   echo "  start   启动两个平台并等待健康"
   echo "  stop    停止两个平台（保留数据卷）"
   echo "  status  显示容器状态"
   echo "  health  探测两个 HTTP 入口"
+  echo "  cli <引擎>  列出 LoopForge 引擎状态；engine=pi|opencode|dsh 等"
 }
 
 case "${1:-}" in
@@ -42,6 +43,18 @@ case "${1:-}" in
     curl -s -o /dev/null -w '%{http_code}\n' --max-time 5 http://127.0.0.1/api/health
     echo -n "LoopForge http://127.0.0.1:8090/api/health -> "
     curl -s -o /dev/null -w '%{http_code}\n' --max-time 5 http://127.0.0.1:8090/api/health
+    ;;
+  cli)
+    # 需要浏览器登录后写入 cookie 文件；直接读平台接口，不依赖个人 Token。
+    COOKIE_FILE="${LOOPFORGE_COOKIE_FILE:-/tmp/aimttts-lf-cookies}"
+    ENGINE="${2:-}"
+    if [ -z "$ENGINE" ]; then
+      echo "可用引擎: codebuddy codex claude-code opencode cursor agy kimi pi dsh zcode"
+      exit 0
+    fi
+    curl -s --max-time 8 -b "$COOKIE_FILE" \
+      "http://127.0.0.1:8090/api/assistant/cli-install?engine=${ENGINE}"
+    echo
     ;;
   *)
     usage
