@@ -1,5 +1,7 @@
 # AIMultiTTS
 
+[![CI](https://github.com/most-silence/AIMultiTTS/actions/workflows/ci.yml/badge.svg)](https://github.com/most-silence/AIMultiTTS/actions/workflows/ci.yml)
+
 面向小说/故事朗读的端云混合 TTS 服务。默认用"讲解画外音"朗读；随着预读文本积累，逐步识别角色并按性格、年龄、身份分配音色；**角色音色一经确认即永久锁定**，成为该角色的唯一声音标识。
 
 ## 当前状态
@@ -7,6 +9,7 @@
 - Phase 0（技术栈、需求、架构、详细设计、开发指南、项目脚手架）**已完成**。
 - Phase 1（旁白链路 + 音色库 + 手动角色绑定锁定）核心已完成，9 项测试通过。
 - 前端管理台（Vue 3 + Vite + TS，音频工作台风格）已搭建并接入后端 API。
+- DevOps：GitHub Actions CI（后端双版本矩阵 + 前端构建 + Docker 构建 + PR 治理）、Docker 部署、本地同款门禁与验收矩阵已就绪；Jira / LoopForge / Grape 的接入点与规范已备好，等待凭据。
 - 已克隆模型：`./kitten-tts-2-mini`（82M、16 语、118 固定音色，无中文、无克隆，仅用于英文旁白/固定音色朗读）。
 
 ## 文档摘要
@@ -48,6 +51,13 @@
 - 新增 backend / 新增音色 / 角色锁定调试 / Docker 部署 / 常见问题。
 - 里程碑：Phase 0 已完成，Phase 1–4 待推进。
 
+### [05 DevOps / CI/CD](docs/05-devops.md)
+
+- 分层门禁：本地 `scripts/check.sh` → PR CI → main 再校验 → 容器部署。
+- CI 作业：backend（Python 3.11/3.13）、frontend、pr-governance、docker。
+- Jira 规范（项目键 `AIMTTS`）、LoopForge 平台版 SOP、Grape 的 WorkBuddy 安装路径。
+- 明确边界：LoopForge Local 已计划下线；Jira/Grape/LoopForge 当前无凭据，未实际连接。
+
 ## 技术栈速览
 
 | 层面 | 选择 |
@@ -82,14 +92,21 @@
 
 ```
 AIMultiTTS/
-├── docs/                     # 需求、架构、详细设计、开发指南
+├── .github/workflows/ci.yml  # CI：后端/前端/治理/镜像
+├── docs/                     # 需求、架构、详细设计、开发指南、DevOps、验收矩阵
 ├── configs/                  # 配置样例
+├── scripts/                  # 本地门禁与 PR 标题校验
 ├── src/aimultitts/           # 应用源码
 │   ├── api/                  # HTTP 路由
 │   ├── backends/             # TTS 模型适配器
 │   ├── core/                 # 配置、数据库模型、schema
 │   └── services/             # 网关、分段、角色解析、音色分配、缓存
 ├── tests/                    # 测试
+├── web/                      # Vue 3 管理台 + nginx 容器
+├── Dockerfile                # 后端镜像
+├── docker-compose.yml        # 端云同构部署
+├── AGENTS.md                 # 编码 Agent 的硬约束与工作流
+├── CONTRIBUTING.md           # 分支/提交/PR 规范
 └── kitten-tts-2-mini/        # 已克隆模型（.gitignore 排除）
 ```
 
@@ -129,8 +146,18 @@ npm run build        # 类型检查 + 生产构建
 
 开发服务器已把 `/api` 和 `/v1` 代理到 `http://127.0.0.1:8787`，需先启动后端网关。四个页面：角色音色、音色库、预读分段、服务状态。
 
+## DevOps 速用
+
+```bash
+bash scripts/check.sh              # 与 CI 同款的 ruff + pytest + 前端构建
+docker compose up -d --build       # 后端 8787，Web 8080
+bash scripts/check_pr_title.sh     # 本地校验 PR 标题（需 PR_TITLE 环境变量）
+```
+
+分支用 `<type>/AIMTTS-<n>-<slug>`，提交与 PR 标题用 `<type>(AIMTTS-<n>): ...`。详见 `CONTRIBUTING.md`、`AGENTS.md` 与 `docs/05-devops.md`。Jira / LoopForge / Grape 需要凭据才能实际接入，当前只完成了规范与接入点。
+
 ## Git
 
-- 主分支：`main`
+- 主分支：`main`，只接受 PR；CI 通过后由管理员执行分支保护（见 `docs/05-devops.md`）。
 - 模型权重与运行数据不入库，见 `.gitignore`。
 - 首次提交：`docs: initialize design and scaffold`。

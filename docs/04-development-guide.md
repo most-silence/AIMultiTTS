@@ -147,6 +147,7 @@ Vite 开发服务器把 `/api` 与 `/v1` 代理到 `http://127.0.0.1:8787`，所
 | Phase 0 | 技术栈、需求、架构、详细设计、脚手架 | 已完成 |
 | Phase 1 | KittenTTS Mini 旁白 + 音色库 + 手动角色绑定锁定 | 已完成（核心） |
 | Phase 1 | 前端管理台骨架（Vue 3 + Vite + TS，音频工作台） | 已完成 |
+| Phase 1 | DevOps：GitHub Actions CI + Docker 部署 + 本地门禁 + 验收矩阵 | 已完成（Jira/Grape/LoopForge 待接入） |
 | Phase 2 | 中文克隆 backend + 自动分段/角色识别 + 预合成 | 待开始 |
 | Phase 3 | 云端路由 + Android TTS 引擎 + 管理界面 | 待开始 |
 | Phase 4 | 质量评测、授权审计、性能优化 | 待开始 |

@@ -1,0 +1,31 @@
+name: 功能需求
+description: 提出新能力或改进
+title: "feat(AIMTTS-): "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: jira
+    attributes:
+      label: Jira Issue Key
+      placeholder: AIMTTS-123（若尚未创建可留空）
+    validations:
+      required: false
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景与目标
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围与不做的事
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 写成可自动验证的断言，并映射到 docs/acceptance-matrix.md
+    validations:
+      required: true
