@@ -17,11 +17,6 @@ configs/config.yaml
 .vscode/
 
 # 本地调研/设计资料与开发日志：保留本地供 LoopForge + Pi Agent 读取，不入库
-docs/00-tech-stack.md
-docs/01-requirements.md
-docs/02-architecture.md
-docs/03-detailed-design.md
-docs/04-development-guide.md
-docs/acceptance-matrix.md
-.workbuddy/memory/2026-11-29.md
-.workbuddy/memory/2026-11-30.md
+# 整目录忽略，云端仓库不再保存 docs/ 与 .workbuddy/ 的任何内容
+docs/
+.workbuddy/
