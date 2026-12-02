@@ -3,8 +3,17 @@
 # 路径可用环境变量覆盖，便于换机器后不改脚本。
 set -euo pipefail
 
-GRAPE_DEPLOY_DIR="${GRAPE_DEPLOY_DIR:-C:/Users/19456/WorkBuddy/2026-10-21-22-06-08/grape/deploy}"
-LOOPFORGE_DIR="${LOOPFORGE_DIR:-C:/Users/19456/WorkBuddy/2026-10-21-22-06-08/LoopForge}"
+# 本机绝对路径不入库。使用 start/stop/status 前须设置下面两个环境变量，
+# 例如：export GRAPE_DEPLOY_DIR=/path/to/grape/deploy LOOPFORGE_DIR=/path/to/LoopForge
+GRAPE_DEPLOY_DIR="${GRAPE_DEPLOY_DIR:-}"
+LOOPFORGE_DIR="${LOOPFORGE_DIR:-}"
+
+require_dirs() {
+  if [ -z "$GRAPE_DEPLOY_DIR" ] || [ -z "$LOOPFORGE_DIR" ]; then
+    echo "请先设置 GRAPE_DEPLOY_DIR 与 LOOPFORGE_DIR 两个环境变量（本机路径不写入仓库）" >&2
+    return 1
+  fi
+}
 
 grape() {
   docker compose --env-file "${GRAPE_DEPLOY_DIR}/../.env" -f "${GRAPE_DEPLOY_DIR}/docker-compose.yml" -p grape "$@"
@@ -25,14 +34,17 @@ usage() {
 
 case "${1:-}" in
   start)
+    require_dirs
     grape up -d --wait
     loopforge up -d --wait
     ;;
   stop)
+    require_dirs
     loopforge down
     grape down
     ;;
   status)
+    require_dirs
     echo "=== Grape ==="
     grape ps
     echo "=== LoopForge ==="

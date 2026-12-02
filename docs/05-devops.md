@@ -4,7 +4,7 @@
 
 | 能力 | 状态 | 说明 |
 |---|---|---|
-| Git 远程 | 已就绪 | `https://github.com/most-silence/AIMultiTTS`，公开仓库，`main` 分支 |
+| Git 远程 | 已就绪 | `https://github.com/OWNER/AIMultiTTS`，公开仓库，`main` 分支 |
 | GitHub Actions CI | 已就绪 | `.github/workflows/ci.yml`：后端双版本矩阵、前端构建、Docker 构建、PR 标题治理 |
 | 本地同款门禁 | 已就绪 | `bash scripts/check.sh`；可选 `.githooks/pre-commit` |
 | Docker 部署 | 已就绪 | `Dockerfile`、`web/Dockerfile`、`docker-compose.yml`、nginx 反代 |
@@ -57,8 +57,8 @@ CI 作业与缓存：
 复核命令：
 
 ```bash
-cd E:/AIProjetct/AIMultiTTS
-gh api repos/most-silence/AIMultiTTS/branches/main/protection \
+cd <项目根目录>
+gh api repos/OWNER/AIMultiTTS/branches/main/protection \
   --jq '{checks:[.required_status_checks.checks[].context], reviews:.required_pull_request_reviews.required_approving_review_count}'
 ```
 
@@ -104,13 +104,13 @@ WITH_KITTEN=1 docker compose up -d --build
 
 | 项 | 值 |
 |---|---|
-| 目录 | `C:/Users/19456/WorkBuddy/2026-10-21-22-06-08/LoopForge` |
+| 目录 | `<本机工作区>/LoopForge`（路径可用 `LOOPFORGE_DIR` 覆盖） |
 | 版本 | `ghcr.io/tencent/loopforge:0.4.3`（镜像已在本地） |
 | 启动 | `docker compose --profile platform up -d --wait` |
 | Web | `http://127.0.0.1:8090` |
 | 健康 | `GET /api/health` → `{"status":"ok"}` |
 | 数据库 | MySQL `127.0.0.1:33315`，容器 `loopforge-mysql-1` |
-| 管理员 | `aimtts-admin` 已初始化（首个账号自动为平台管理员） |
+| 管理员 | `<管理员账号>` 已初始化（首个账号自动为平台管理员） |
 
 仓库根目录的 `scripts/local-platforms.sh` 提供 `start|stop|status|health` 四个动作，路径可用 `LOOPFORGE_DIR` / `GRAPE_DEPLOY_DIR` 覆盖。
 
@@ -118,13 +118,45 @@ WITH_KITTEN=1 docker compose up -d --build
 
 **LoopForge 没有内置大模型，靠外部 Agent CLI 执行。** 平台内置 10 个引擎：`codebuddy`、`codex`、`claude-code`、`opencode`、`cursor`、`agy`、`kimi`、`pi`、`dsh`（DeepSeek Harness）、`zcode`。镜像预装 `codex/codebuddy/dsh`，其余可从失败对话的「安装 CLI」按钮或 `POST /api/assistant/cli-install {engine}` 按需安装。真正开源、可自托管的是 **Pi（MIT，`@earendil-works/pi-coding-agent`，GitHub `earendil-works/pi`）** 与 **OpenCode（MIT，`opencode-ai`）**；Codex/Claude Code/CodeBuddy/Kimi/Cursor/Agy 是厂商 CLI，需对应账号或 API Key。本机现在已装好 Pi `1.7.0`，`GET /api/assistant/cli-install?engine=pi` 返回 `installed`。
 
-**CLI_EXIT_NONZERO 诊断读法（2026-12-02 实例）。** 一次失败报告的关键字段：`engine=dsh`、`model=deepseek-v4.1-flash-1017`、`cliVersion=0.2.2-rc.1`、`endpoint=https://api.a6api.vip`、`instanceId=api-afdna8r1vk9gc6`、`platformVersion=(devel)`、`goVersion=go1.26.11`。根因在 `firstStderr`：`No usable native binding found for node-addon-require-builtin-linux-x64-gnu`，即 dsh 的原生插件 `require_builtin.node` 在该环境缺失，`MODULE_NOT_FOUND` 发生在进程启动前（`process.state=not_started`、`stdoutLines=0`）。第一次 attempt 的 `CodeBuddy session transcript is missing` 只是续接原生会话失败的回退步骤，`timeline` 里明确 `cli.resume_fallback` 后改用完整上下文新建会话，不是根因。该 `instanceId` 与 `api.a6api.vip` 中转表明失败发生在另一套（devel）平台，不是本机 0.4.3：本地 dsh `0.2.2-rc.1` 能正常 `dsh --profile headless --help`，原生插件走的是 `node-addon-require-builtin-linux-x64-gnu/prebuilt/linux-x64-gnu-napi-v9.node`。处理方式是换引擎（如 Pi/OpenCode）或修复那套环境的 dsh 原生模块，与本地代码和 AIMultiTTS 无关。
+**Pi 的实际位置。** Pi 不在宿主机 Windows 上，而在 LoopForge 容器 `loopforge-platform-1` 内：
+
+| 项 | 值 |
+|---|---|
+| 容器内可执行 | `/data/cli/pi/current/node_modules/.bin/pi`（软链接 → `@earendil-works/pi-coding-agent/dist/bundle/cli.js`） |
+| 版本 | Pi `1.7.0`，Node `v22.23.5` |
+| 宿主机存储 | 命名卷 `loopforge_platform-data`，挂载点 `/var/lib/docker/volumes/loopforge_platform-data/_data` |
+| 平台发现路径 | 环境变量 `AGENTFLOW_RUNTIME_CLI_DIR=/data/cli` |
+| 配置目录 | 容器内 `~/.pi/agent`（可用 `PI_CODING_AGENT_DIR` 覆盖），凭据文件 `auth.json` |
+
+**启动方式。** Pi 是按需 CLI，不是常驻服务：
+
+```bash
+# 交互式 TUI
+docker exec -it loopforge-platform-1 /data/cli/pi/current/node_modules/.bin/pi
+
+# 一次性非交互（脚本 / agent 调用）
+docker exec loopforge-platform-1 /data/cli/pi/current/node_modules/.bin/pi -p "问题" --model <provider/model>
+```
+
+当前容器内 `/root/.pi/agent/` 不存在，也没有任何 `*_API_KEY` 环境变量，`pi --help` 会提示 `No models available`，必须先配置模型凭据才能实际发请求：
+
+```bash
+# 方式一：写入凭据到容器 ~/.pi/agent/auth.json
+docker exec -it loopforge-platform-1 /data/cli/pi/current/node_modules/.bin/pi auth login <provider> --api-key
+
+# 方式二：启动时注入环境变量，不落盘
+docker exec -it -e OPENAI_API_KEY=... loopforge-platform-1 /data/cli/pi/current/node_modules/.bin/pi
+```
+
+要让 LoopForge 平台用 Pi 跑 agent 任务，除 CLI 本身可用外，还须在 `http://127.0.0.1:8090` 的个人设置里配置执行器模型凭据；平台的 agent 执行不继承宿主机环境变量。Pi 与 LoopForge 已经部署在一起，正是上一节 noexec 修复的结果。
+
+**CLI_EXIT_NONZERO 诊断读法（2026-12-02 实例）。** 一次失败报告的关键字段：`engine=dsh`、`model=deepseek-v4.1-flash-1017`、`cliVersion=0.2.2-rc.1`、`endpoint=<第三方中转域名>`、`instanceId=<实例 ID>`、`platformVersion=(devel)`、`goVersion=go1.26.11`。根因在 `firstStderr`：`No usable native binding found for node-addon-require-builtin-linux-x64-gnu`，即 dsh 的原生插件 `require_builtin.node` 在该环境缺失，`MODULE_NOT_FOUND` 发生在进程启动前（`process.state=not_started`、`stdoutLines=0`）。第一次 attempt 的 `CodeBuddy session transcript is missing` 只是续接原生会话失败的回退步骤，`timeline` 里明确 `cli.resume_fallback` 后改用完整上下文新建会话，不是根因。该 `instanceId` 与第三方中转域名表明失败发生在另一套（devel）平台，不是本机 0.4.3：本地 dsh `0.2.2-rc.1` 能正常 `dsh --profile headless --help`，原生插件走的是 `node-addon-require-builtin-linux-x64-gnu/prebuilt/linux-x64-gnu-napi-v9.node`。处理方式是换引擎（如 Pi/OpenCode）或修复那套环境的 dsh 原生模块，与本地代码和 AIMultiTTS 无关。
 
 ### 6.2 接入步骤
 
-1. 浏览器打开 `http://127.0.0.1:8090`，用 `aimtts-admin` 登录。
+1. 浏览器打开 `http://127.0.0.1:8090`，用 `<管理员账号>` 登录。
 2. 在「接入方式 → 我的 Token」创建个人 Token（`afp_` 前缀，明文只显示一次）。
-3. 在个人设置里配置执行器凭据（CodeBuddy / Codex / Claude Code 等的 API Key），再连接 GitHub 并选择 `most-silence/AIMultiTTS`。
+3. 在个人设置里配置执行器凭据（CodeBuddy / Codex / Claude Code 等的 API Key），再连接 GitHub 并选择 `OWNER/AIMultiTTS`。
 4. 复制内置 LOOP 到本项目，建议节点链：
 
 ```
@@ -148,7 +180,7 @@ WITH_KITTEN=1 docker compose up -d --build
 
 | 项 | 值 |
 |---|---|
-| 目录 | `C:/Users/19456/WorkBuddy/2026-10-21-22-06-08/grape`，compose 在 `deploy/` |
+| 目录 | `<本机工作区>/grape`（路径可用 `GRAPE_DEPLOY_DIR` 覆盖），compose 在 `deploy/` |
 | 启动 | `cd deploy && docker compose --env-file ../.env up -d --wait` |
 | Web/API | `http://127.0.0.1`（nginx 监听 80，反代四进程） |
 | 进程 | server `38080` / event `38081` / worker `38082` / insight `38083`（容器内网） |

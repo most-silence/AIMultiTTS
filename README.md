@@ -1,6 +1,6 @@
 # AIMultiTTS
 
-[![CI](https://github.com/most-silence/AIMultiTTS/actions/workflows/ci.yml/badge.svg)](https://github.com/most-silence/AIMultiTTS/actions/workflows/ci.yml)
+CI 状态：GitHub Actions 已在 PR 与 `main` push 上实测全绿（详见 [docs/05-devops.md](docs/05-devops.md)）。仓库地址按实际部署填写。
 
 面向小说/故事朗读的端云混合 TTS 服务。默认用"讲解画外音"朗读；随着预读文本积累，逐步识别角色并按性格、年龄、身份分配音色；**角色音色一经确认即永久锁定**，成为该角色的唯一声音标识。
 
@@ -160,7 +160,7 @@ bash scripts/check_pr_title.sh     # 本地校验 PR 标题（需 PR_TITLE 环�
 
 ## Git
 
-- 远程仓库：`https://github.com/most-silence/AIMultiTTS`（public）。
+- 远程仓库：`https://github.com/OWNER/AIMultiTTS`（public）。
 - 主分支：`main`，已启用分支保护：5 个必需检查 + 1 人审批，禁止强推与删除（见 `docs/05-devops.md`）。
 - 模型权重与运行数据不入库，见 `.gitignore`。
 - 首次提交：`docs: initialize design and scaffold`。
