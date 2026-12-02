@@ -9,7 +9,8 @@
 - Phase 0（技术栈、需求、架构、详细设计、开发指南、项目脚手架）**已完成**。
 - Phase 1（旁白链路 + 音色库 + 手动角色绑定锁定）核心已完成，9 项测试通过。
 - 前端管理台（Vue 3 + Vite + TS，音频工作台风格）已搭建并接入后端 API。
-- DevOps：GitHub Actions CI（后端双版本矩阵 + 前端构建 + Docker 构建 + PR 治理）、Docker 部署、本地同款门禁与验收矩阵已就绪；Jira / LoopForge / Grape 的接入点与规范已备好，等待凭据。
+- DevOps：GitHub Actions CI（后端双版本矩阵 + 前端构建 + Docker 构建 + PR 治理）、Docker 部署、本地同款门禁与验收矩阵已就绪；仓库已公开，`main` 分支保护已启用。
+- 本机 Grape（`:80`）与 LoopForge 平台版（`:8090`）已启动并通过健康检查；`grape-kit` MCP 已安装。Jira 与两个平台的 API 凭据仍待配置。
 - 已克隆模型：`./kitten-tts-2-mini`（82M、16 语、118 固定音色，无中文、无克隆，仅用于英文旁白/固定音色朗读）。
 
 ## 文档摘要
@@ -55,8 +56,9 @@
 
 - 分层门禁：本地 `scripts/check.sh` → PR CI → main 再校验 → 容器部署。
 - CI 作业：backend（Python 3.11/3.13）、frontend、pr-governance、docker。
-- Jira 规范（项目键 `AIMTTS`）、LoopForge 平台版 SOP、Grape 的 WorkBuddy 安装路径。
-- 明确边界：LoopForge Local 已计划下线；Jira/Grape/LoopForge 当前无凭据，未实际连接。
+- Jira 规范（项目键 `AIMTTS`）、LoopForge 平台版 SOP、Grape 的多 Agent 流水线映射。
+- 工具分工：Jira 管需求，GitHub Actions 管确定性门禁，LoopForge 管带人工关口的交付流程，Grape 管 Agent 流水线；三者不互相替代。
+- 本机部署状态：`scripts/local-platforms.sh {start|stop|status|health}`；LoopForge Local 已计划下线，采用平台版。
 
 ## 技术栈速览
 
@@ -158,6 +160,7 @@ bash scripts/check_pr_title.sh     # 本地校验 PR 标题（需 PR_TITLE 环�
 
 ## Git
 
-- 主分支：`main`，只接受 PR；CI 通过后由管理员执行分支保护（见 `docs/05-devops.md`）。
+- 远程仓库：`https://github.com/most-silence/AIMultiTTS`（public）。
+- 主分支：`main`，已启用分支保护：5 个必需检查 + 1 人审批，禁止强推与删除（见 `docs/05-devops.md`）。
 - 模型权重与运行数据不入库，见 `.gitignore`。
 - 首次提交：`docs: initialize design and scaffold`。
