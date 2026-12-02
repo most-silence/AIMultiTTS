@@ -47,7 +47,7 @@ CI 作业与缓存：
 | `docker` | `docker compose config -q` + 两个镜像构建 | 无 |
 
 - 若尚未建 Jira 项目，可在仓库 Variables 加 `JIRA_REQUIRED=false` 临时关闭标题里的 Jira key 校验；单个无单据的 PR 可在标题加 `[skip-jira]`。
-- 并发取消：同一分支的新 push 会取消旧的 CI 运行。
+- 并发取消：group 包含事件类型（`push` / `pull_request`）与 ref，同一分支同一事件的新运行会取消旧运行；不同事件互不取消，避免 PR 排队时误杀 main 的 push 校验。
 - 权限：`contents: read`，最小权限。
 
 CI 首次成功运行后，由管理员执行分支保护（需要仓库 admin 权限）：
