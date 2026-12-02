@@ -60,6 +60,8 @@ gh api --method PUT repos/most-silence/AIMultiTTS/branches/main/protection \
 
 效果：main 只允许 PR 合并、要求 1 人审批、要求上述 5 个检查通过、禁止强推和删除。
 
+**当前阻塞**：本仓库是免费计划的私有仓库，GitHub 返回 `403 Upgrade to GitHub Pro or make this repository public to enable this feature`。分支保护配置已备好，需二选一后重试：升级到 GitHub Pro，或把仓库设为公开。在此之前，main 的防线只有 CI + 人工评审纪律，`pr-governance` 仍会在每个 PR 上运行。
+
 ## 4. 本地与容器运行
 
 ```bash
