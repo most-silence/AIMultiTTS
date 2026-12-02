@@ -1,0 +1,20 @@
+{
+  "required_status_checks": {
+    "strict": true,
+    "checks": [
+      { "context": "backend (py3.11)" },
+      { "context": "backend (py3.13)" },
+      { "context": "frontend" },
+      { "context": "docker" },
+      { "context": "pr-governance" }
+    ]
+  },
+  "enforce_admins": false,
+  "required_pull_request_reviews": {
+    "required_approving_review_count": 1,
+    "dismiss_stale_reviews": true
+  },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
