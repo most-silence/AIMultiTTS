@@ -1,5 +1,7 @@
 # AIMultiTTS
 
+<img alt="印声·AIMultiTTS：让每个角色有自己的声音——面向中文的端云混合朗读引擎，角色音色一经确认即永久锁定。" src="./assets/brand/png/banner-narrow-light.png" width="640">
+
 面向小说/故事朗读的端云混合 TTS 服务。默认用讲解画外音（旁白）朗读；随着预读文本积累，逐步识别角色并按性格、年龄、身份分配音色。**角色音色一经确认即永久锁定**，成为该角色的唯一声音标识。
 
 CI：GitHub Actions 在 PR 与 `main` push 上实测全绿（后端 Python 3.11/3.13、前端构建、PR 治理、Docker 构建）。
